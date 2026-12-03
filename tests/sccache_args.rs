@@ -11,6 +11,8 @@ use helpers::sccache_command;
 #[cfg(any(feature = "gcs", feature = "s3"))]
 use helpers::stop_sccache;
 use predicates::prelude::*;
+#[cfg(unix)]
+use serial_test::serial;
 use std::path::Path;
 use std::process::Command;
 
@@ -23,7 +25,7 @@ fn command_with_server_conn_failure() -> Result<(tempfile::TempDir, Command)> {
     let config = tempdir.path().join("config");
     std::fs::write(&config, "")?;
 
-    let mut command = Command::new(SCCACHE_BIN.as_os_str());
+    let mut command = sccache_command();
     command
         .args(["rustc", "--version"])
         .current_dir(tempdir.path())
